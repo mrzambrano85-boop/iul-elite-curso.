@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autodiagnóstico IUL Elite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F9F7F2;color:#1A1610;padding:1.5rem 1rem;line-height:1.6}
+.wrap{max-width:680px;margin:0 auto}
+.top-bar{background:#0A1628;border-radius:10px;padding:1.25rem 1.75rem;margin-bottom:1.5rem}
+.top-bar .label{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#C9A84C;margin-bottom:4px}
+.top-bar h1{font-size:1.2rem;color:#fff;margin-bottom:3px}
+.top-bar p{font-size:13px;color:rgba(255,255,255,.5)}
+.q-card{background:#fff;border:1px solid rgba(13,27,62,.08);border-radius:10px;padding:1.125rem 1.375rem;margin-bottom:.75rem}
+.q-text{font-size:14px;font-weight:500;color:#0A1628;margin-bottom:.875rem}
+.q-num{display:inline-block;width:22px;height:22px;border-radius:50%;background:#0A1628;color:#E8C97A;font-size:11px;font-weight:500;text-align:center;line-height:22px;margin-right:6px;flex-shrink:0}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:7px;border:1px solid rgba(13,27,62,.08);background:#F9F7F2;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.opt:hover{background:#E6F1FB;border-color:#B5D4F4}
+.opt input[type=radio]{margin-top:2px;accent-color:#C9A84C;flex-shrink:0;width:15px;height:15px}
+.opt-label{font-size:13px;color:#1A1610}
+.opt.selected{background:#E6F1FB;border-color:#185FA5}
+.btn-wrap{margin:1.25rem 0}
+.btn{background:#C9A84C;color:#0A1628;font-size:14px;font-weight:500;padding:12px 28px;border-radius:7px;border:none;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif;transition:background .15s}
+.btn:hover{background:#E8C97A}
+.btn:disabled{opacity:.5;cursor:default}
+.result{display:none;background:#0A1628;border-radius:10px;padding:1.5rem 1.75rem;margin-top:1rem}
+.result.show{display:block}
+.result-level{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#C9A84C;margin-bottom:6px}
+.result-title{font-size:1.1rem;font-weight:500;color:#fff;margin-bottom:.75rem;line-height:1.3}
+.result-desc{font-size:13px;color:rgba(255,255,255,.6);margin-bottom:1rem;line-height:1.7}
+.result-tips{list-style:none;display:flex;flex-direction:column;gap:6px}
+.result-tips li{font-size:13px;color:rgba(255,255,255,.65);padding-left:18px;position:relative;line-height:1.5}
+.result-tips li::before{content:'→';position:absolute;left:0;color:#C9A84C}
+.progress{display:flex;gap:6px;margin-bottom:1.25rem}
+.prog-dot{flex:1;height:4px;border-radius:99px;background:rgba(13,27,62,.1);transition:background .3s}
+.prog-dot.done{background:#C9A84C}
+.footer-note{font-size:12px;color:#8A8580;text-align:center;margin-top:1.25rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar">
+    <div class="label">Módulo 0 · IUL Elite</div>
+    <h1>Autodiagnóstico — ¿En qué nivel estás?</h1>
+    <p>Responde honestamente. No hay correctas ni incorrectas — esto calibra tu experiencia para que aproveches mejor cada semana.</p>
+  </div>
+
+  <div class="progress" id="progress">
+    <div class="prog-dot" id="p1"></div>
+    <div class="prog-dot" id="p2"></div>
+    <div class="prog-dot" id="p3"></div>
+    <div class="prog-dot" id="p4"></div>
+    <div class="prog-dot" id="p5"></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card" id="qc1">
+    <div class="q-text"><span class="q-num">1</span>¿Cuántas pólizas IUL has vendido o presentado hasta hoy?</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q1" value="0"> <span class="opt-label">Ninguna todavía — soy nuevo en esto</span></label>
+      <label class="opt"><input type="radio" name="q1" value="1"> <span class="opt-label">1 a 5 pólizas</span></label>
+      <label class="opt"><input type="radio" name="q1" value="2"> <span class="opt-label">Más de 5 pólizas</span></label>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card" id="qc2">
+    <div class="q-text"><span class="q-num">2</span>Si un cliente te pregunta "¿qué pasa si el mercado cae al 0%?", ¿puedes responder con confianza?</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q2" value="0"> <span class="opt-label">No, me cuesta explicarlo bien</span></label>
+      <label class="opt"><input type="radio" name="q2" value="1"> <span class="opt-label">Lo explico a medias, sin total confianza</span></label>
+      <label class="opt"><input type="radio" name="q2" value="2"> <span class="opt-label">Sí, lo manejo bien y el cliente entiende</span></label>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card" id="qc3">
+    <div class="q-text"><span class="q-num">3</span>¿Sabes qué es el overfunding y por qué es crítico en el diseño del IUL?</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q3" value="0"> <span class="opt-label">No lo he escuchado</span></label>
+      <label class="opt"><input type="radio" name="q3" value="1"> <span class="opt-label">Lo he escuchado pero no sé cómo aplicarlo</span></label>
+      <label class="opt"><input type="radio" name="q3" value="2"> <span class="opt-label">Lo entiendo y lo aplico en mis diseños</span></label>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card" id="qc4">
+    <div class="q-text"><span class="q-num">4</span>¿Has trabajado con un empresario o cliente con ingreso mayor a $100k/año?</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q4" value="0"> <span class="opt-label">No, mi mercado es más familiar / bajo ticket</span></label>
+      <label class="opt"><input type="radio" name="q4" value="1"> <span class="opt-label">He tenido alguno pero no logré cerrarlo</span></label>
+      <label class="opt"><input type="radio" name="q4" value="2"> <span class="opt-label">Sí, trabajo regularmente con ese perfil</span></label>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card" id="qc5">
+    <div class="q-text"><span class="q-num">5</span>¿Cuál es tu objetivo principal al terminar este programa?</div>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="q5" value="a"> <span class="opt-label">Entender el IUL correctamente desde cero</span></label>
+      <label class="opt"><input type="radio" name="q5" value="b"> <span class="opt-label">Subir mi ticket promedio y cerrar clientes más grandes</span></label>
+      <label class="opt"><input type="radio" name="q5" value="c"> <span class="opt-label">Posicionarme como experto en mi mercado</span></label>
+    </div>
+  </div>
+
+  <div class="btn-wrap">
+    <button class="btn" id="diagBtn" onclick="showResult()">Ver mi diagnóstico →</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-level" id="res-level"></div>
+    <div class="result-title" id="res-title"></div>
+    <div class="result-desc" id="res-desc"></div>
+    <ul class="result-tips" id="res-tips"></ul>
+  </div>
+
+  <div class="footer-note">IUL Elite · Programa de Asesores Estratégicos</div>
+</div>
+
+<script>
+  var radios = document.querySelectorAll('input[type=radio]');
+  radios.forEach(function(r){
+    r.addEventListener('change', function(){
+      var name = this.name;
+      var num = parseInt(name.replace('q',''));
+      document.getElementById('p'+num).classList.add('done');
+      var opts = document.querySelectorAll('input[name="'+name+'"]');
+      opts.forEach(function(o){ o.closest('.opt').classList.remove('selected'); });
+      this.closest('.opt').classList.add('selected');
+    });
+  });
+
+  function showResult(){
+    var answered = 0;
+    ['q1','q2','q3','q4','q5'].forEach(function(n){
+      if(document.querySelector('input[name="'+n+'"]:checked')) answered++;
+    });
+    if(answered < 5){
+      var missing = [];
+      ['q1','q2','q3','q4','q5'].forEach(function(n,i){
+        if(!document.querySelector('input[name="'+n+'"]:checked')) missing.push(i+1);
+      });
+      alert('Por favor responde todas las preguntas. Te falta la #'+missing.join(', #'));
+      return;
+    }
+
+    var score = 0;
+    ['q1','q2','q3','q4'].forEach(function(n){
+      var r = document.querySelector('input[name="'+n+'"]:checked');
+      if(r) score += parseInt(r.value);
+    });
+
+    var level, title, desc, tips;
+
+    if(score <= 2){
+      level = 'Nivel Fundación';
+      title = 'Estás exactamente donde debes estar para empezar bien';
+      desc = 'Tienes la honestidad que la mayoría no tiene. La mayoría de agentes que llevan años en el mercado no saben lo que van a aprender en la Semana 2 de este programa. Tú vas a construir desde la base correcta — eso vale más que la experiencia mal aprendida.';
+      tips = [
+        'Enfócate especialmente en Semana 1 y 2 — ahí está tu mayor salto de conocimiento',
+        'No te saltes las tareas aunque sean pequeñas — son las que construyen criterio real',
+        'Trae todas tus preguntas a cada clase en vivo, sin filtro',
+        'Tu objetivo esta semana: grabar el video de la tarea aunque te sienta inseguro'
+      ];
+    } else if(score <= 5){
+      level = 'Nivel Intermedio';
+      title = 'Tienes base — lo que te falta es sistema y método';
+      desc = 'Ya estás en el juego. El problema es que probablemente vendes por intuición, no por proceso. Sabes qué es el IUL pero no siempre puedes defender tus diseños frente a un cliente que pregunta de más. Este programa te da la estructura que te falta para subir de ticket.';
+      tips = [
+        'La Semana 2 (Validación con IA) va a cambiar completamente tu proceso de preparación',
+        'En Semana 3 vas a ver estrategias que tu agencia nunca te enseñó',
+        'Compara lo que ya sabes con el método del programa — vas a encontrar los huecos exactos',
+        'Tu objetivo esta semana: usa el Prompt #1 con una póliza real o simulada'
+      ];
+    } else {
+      level = 'Nivel Avanzado';
+      title = 'El salto para ti es de ticket y posicionamiento, no de conocimiento';
+      desc = 'Ya conoces el producto. Lo que te trajo aquí es querer clientes más grandes, cerrar con más autoridad y diferenciarte en un mercado saturado. Semanas 3 y 4 son donde este programa te da el mayor retorno — alto ticket, alianzas estratégicas y posicionamiento como experto.';
+      tips = [
+        'Tu mayor valor en este programa está en Semanas 3 y 4 — alto ticket y posicionamiento',
+        'Comparte tu experiencia con el grupo — el aprendizaje entre pares es real',
+        'Usa los 7 prompts de IA para validar tus diseños actuales — vas a encontrar cosas que ajustar',
+        'Objetivo esta semana: identifica un realtor o CPA a quien puedas presentar la estrategia'
+      ];
+    }
+
+    document.getElementById('res-level').textContent = level;
+    document.getElementById('res-title').textContent = title;
+    document.getElementById('res-desc').textContent = desc;
+    var ul = document.getElementById('res-tips');
+    ul.innerHTML = '';
+    tips.forEach(function(t){
+      var li = document.createElement('li');
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+
+    var result = document.getElementById('result');
+    result.classList.add('show');
+    document.getElementById('diagBtn').textContent = 'Diagnóstico completado ✓';
+    document.getElementById('diagBtn').disabled = true;
+    document.getElementById('diagBtn').style.background = '#2D6A4F';
+    document.getElementById('diagBtn').style.color = '#fff';
+    setTimeout(function(){
+      result.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 200);
+
+    ['p1','p2','p3','p4','p5'].forEach(function(id){
+      document.getElementById(id).classList.add('done');
+    });
+  }
+</script>
+</body>
+</html>
